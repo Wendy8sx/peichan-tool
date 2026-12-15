@@ -747,5 +747,44 @@ if(toTop) toTop.addEventListener('click', function(){ window.scrollTo({top:0, be
   secs.forEach(function(id){ var el = document.getElementById(id); if(el) obs.observe(el); });
 })();
 </script>
+
+<script>
+// ---- persistence: ticks survive closing and reopening (saved on this phone) ----
+(function(){
+  var KEY='peichan-checks-v2';
+  var today=new Date(); var tstr=today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
+  var boxes=Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"]'));
+  function groupOf(b){ var ul=b.closest('[data-group]'); return ul? ul.getAttribute('data-group') : (b.id? 'checks':'misc'); }
+  var saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ saved=null; }
+  if(!saved || typeof saved!=='object') saved={date:tstr, states:{}};
+  var sameDay = saved.date===tstr;
+  boxes.forEach(function(b,i){
+    var k=groupOf(b)+':'+i;
+    if(groupOf(b)==='daily' && !sameDay){ b.checked=false; }
+    else if(saved.states && saved.states[k]){ b.checked=true; }
+  });
+  function save(){
+    var states={};
+    boxes.forEach(function(b,i){ if(b.checked) states[groupOf(b)+':'+i]=true; });
+    try{ localStorage.setItem(KEY, JSON.stringify({date:tstr, states:states})); }catch(e){}
+  }
+  boxes.forEach(function(b){ b.addEventListener('change', save); });
+  save();
+  if(typeof refreshAll==='function') refreshAll();
+  // kick counter: keep today's count on this phone
+  var KKEY='peichan-kicks-v1';
+  try{
+    var ks=JSON.parse(localStorage.getItem(KKEY)||'null');
+    if(ks && ks.date===tstr && typeof ks.count==='number'){
+      kicks=ks.count; var kn2=document.getElementById('kickNum'); if(kn2) kn2.textContent=kicks+' 次';
+    }
+  }catch(e){}
+  function saveKicks(){ try{ localStorage.setItem(KKEY, JSON.stringify({date:tstr, count:kicks})); }catch(e){} }
+  var ka2=document.getElementById('kickAdd'), kr2=document.getElementById('kickReset');
+  if(ka2) ka2.addEventListener('click', saveKicks);
+  if(kr2) kr2.addEventListener('click', saveKicks);
+})();
+</script>
 </body>
 </html>
