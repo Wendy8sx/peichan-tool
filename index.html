@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="icon" href="data:," />
+<title>孕期陪产工具</title>
+<style>
+:root{
+  --bg:#fdf6f3; --surface:#ffffff; --surface2:#fdeee9; --surface-sage:#eaf4ef;
+  --ink:#2e2220; --muted:#84716b; --line:#f1ddd6;
+  --primary:#d94f6d; --primary-dark:#b93754; --primary-soft:#fff0f3;
+  --sage:#147a66; --sage-dark:#0d5c4d;
+  --rose:#c73e6e; --rose-bg:#fdf0f4; --amber:#8a5f00; --amber-bg:#fdf6e0;
+  --red:#b4232a; --red-bg:#fff1f1; --green:#147a66;
+  --shadow:0 4px 24px rgba(185,55,84,.07), 0 1px 4px rgba(46,34,32,.05);
+  --shadow-lg:0 10px 32px rgba(185,55,84,.12);
+  --radius:22px; --bottom-padding:0px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171212; --surface:#221c1b; --surface2:#2e2422; --surface-sage:#1d2b26;
+  --ink:#f6ebe8; --muted:#b8a39d; --line:#3a2e2b;
+  --primary:#ff8aa5; --primary-dark:#ff8aa5; --primary-soft:#332025;
+  --sage:#4cc9ad; --sage-dark:#4cc9ad;
+  --rose:#f07ba6; --rose-bg:#2e1e26; --amber:#e8c15a; --amber-bg:#2c2716;
+  --red:#ff8a8f; --red-bg:#331d1f; --green:#4cc9ad;
+  --shadow:0 4px 24px rgba(0,0,0,.25); --shadow-lg:0 10px 32px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+@media(min-width:760px){body{padding-bottom:32px}}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2rem}
+a{color:var(--primary-dark)}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px 20px}
+@media(min-width:640px){.wrap{padding:0 20px 20px}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#e7547a 0%,#e88a6a 58%,#e9a05a 100%);color:#fff;border-radius:0 0 30px 30px;padding:28px 20px 24px;margin:0 -14px;box-shadow:var(--shadow-lg)}
+@media(min-width:640px){.hero{margin:14px 0 0;border-radius:28px;padding:32px 28px 26px}}
+@media(prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#7e2f46,#8a4a34)}}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}
+.hero::before{width:220px;height:220px;right:-70px;top:-90px}
+.hero::after{width:130px;height:130px;left:-40px;bottom:-70px;background:rgba(255,255,255,.09)}
+.hero>*{position:relative;z-index:1}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hero h1{font-size:27px;line-height:1.25;margin:0;font-weight:900;letter-spacing:.2px}
+@media(min-width:640px){.hero h1{font-size:32px}}
+.hero .heart{font-size:28px;line-height:1;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 52px}
+.hero .sub{opacity:.95;font-size:14px;margin:8px 0 0;line-height:1.6}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
+.hero-cell{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 8px 12px;text-align:center;backdrop-filter:blur(6px)}
+.hero-cell b{display:block;font-size:30px;line-height:1;font-weight:900}
+.hero-cell span{font-size:12px;opacity:.92;display:block;margin-top:5px}
+.progress{height:10px;background:rgba(255,255,255,.28);border-radius:99px;margin-top:16px;overflow:hidden}
+.progress i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+.hero .pnote{font-size:12.5px;opacity:.94;margin:8px 0 0}
+.week-focus{margin-top:14px;background:#fff;color:#5b2333;border-radius:16px;padding:13px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+@media(prefers-color-scheme:dark){.week-focus{background:#2a1d20;color:#ffd9e1}}
+.week-focus .wf-ic{font-size:20px;line-height:1.3}
+.week-focus b{font-size:14px;display:block}
+.week-focus span{font-size:13px;opacity:.85;line-height:1.55;display:block}
+
+/* ---------- QUICK GRID ---------- */
+.quick{margin-top:16px}
+.quick-title{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:0 2px 10px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:640px){.quick-grid{grid-template-columns:repeat(6,1fr)}}
+.quick-grid a{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;justify-content:center;transition:transform .15s}
+.quick-grid a:active{transform:scale(.96);background:var(--primary-soft)}
+.quick-grid .qi{font-size:26px;line-height:1}
+.quick-grid .ql{font-size:13px;font-weight:800}
+.quick-grid a.danger-link{border-color:#f3c2c2;background:var(--red-bg)}
+.quick-grid a.danger-link .ql{color:var(--red)}
+
+/* ---------- TOP TABS (desktop / secondary) ---------- */
+nav.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(12px);padding:12px 0 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:var(--shadow)}
+nav.tabs a:active,nav.tabs a.active{background:var(--primary);border-color:var(--primary);color:#fff}
+@media(prefers-color-scheme:dark){nav.tabs a.active{color:#1d1215}}
+
+/* ---------- CARDS ---------- */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 17px;margin-top:16px;box-shadow:var(--shadow)}
+@media(min-width:640px){section.card{padding:26px 24px}}
+section.card h2{font-size:21px;margin:0 0 4px;line-height:1.35;display:flex;align-items:center;gap:10px}
+section.card h2 .h-ic{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--primary-soft);display:inline-flex;align-items:center;justify-content:center;font-size:21px}
+section.card h2 .h-ic.sage{background:var(--surface-sage)}
+section.card h2 .h-ic.red{background:var(--red-bg)}
+section.card h3{font-size:16px;margin:22px 0 8px}
+section.card h3:first-of-type{margin-top:16px}
+.lead{color:var(--muted);font-size:14px;margin:2px 0 6px}
+.small{font-size:13px;color:var(--muted)}
+ul{margin:6px 0;padding-left:20px}
+li{margin:3px 0}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--surface-sage);color:var(--sage-dark);margin-right:6px;vertical-align:2px}
+
+/* ---------- CHECKLIST ---------- */
+.check{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.check li{margin:0}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:14px 13px;border-radius:16px;cursor:pointer;min-height:56px;border:1.5px solid var(--line);background:var(--surface);transition:background .15s,border-color .15s}
+.check label:active{background:var(--primary-soft)}
+.check label:has(input:checked){background:var(--surface-sage);border-color:transparent}
+.check input[type="checkbox"]{width:26px;height:26px;flex:0 0 26px;margin-top:1px;accent-color:var(--sage);cursor:pointer}
+.check input:checked ~ .ct{text-decoration:line-through;color:var(--muted)}
+.check input:checked ~ .ct span{text-decoration:line-through}
+.ct b{display:block;font-size:15px;line-height:1.45}
+.ct span{font-size:13px;color:var(--muted);display:block;line-height:1.55;margin-top:2px}
+.bar{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),#35b08f);width:0;transition:width .35s;border-radius:99px}
+.countline{font-size:13px;font-weight:800;color:var(--sage-dark);margin-top:7px}
+@media(prefers-color-scheme:dark){.countline{color:var(--sage)}}
+
+/* filter toggle */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip-btn{min-height:44px;padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.chip-btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+@media(prefers-color-scheme:dark){.chip-btn.on{color:#10201b}}
+body.only-unchecked .check li.done-item, body.only-unchecked .tl li.done-item{display:none}
+
+/* ---------- TIMELINE ---------- */
+.tl{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.tl li{display:flex;gap:12px;padding:14px 13px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface)}
+.tl li:has(input:checked){background:var(--surface-sage);border-color:transparent}
+.tl input{width:26px;height:26px;flex:0 0 26px;margin-top:2px;accent-color:var(--sage);cursor:pointer}
+.tl input:checked ~ div .tt{text-decoration:line-through;color:var(--muted)}
+.when{font-weight:900;color:var(--primary-dark);font-size:13px;white-space:nowrap;background:var(--primary-soft);padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:4px}
+.tt{font-weight:800;font-size:15px;display:block;line-height:1.45}
+.td{font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px}
+
+/* ---------- TABLES / GRIDS ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:10px 11px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--surface2);font-size:13px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.table-scroll table{margin:0;min-width:480px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.hero-grid{grid-template-columns:1fr 1fr 1fr}.hero-cell b{font-size:24px}.hero h1{font-size:25px}}
+.mini{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mini h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+.mini ul{font-size:14px;padding-left:18px}
+.callout{border-radius:18px;padding:16px 17px;margin-top:14px;font-size:14px}
+.callout.rose{background:var(--rose-bg)}
+.callout.amber{background:var(--amber-bg)}
+.callout.red{background:var(--red-bg);border:1.5px solid #f0b4b4}
+@media(prefers-color-scheme:dark){.callout.red{border-color:#5c2b2e}}
+.callout.red h3{color:var(--red);margin-top:0;font-size:17px;line-height:1.45}
+details{border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-top:12px;background:var(--surface)}
+summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:48px;display:flex;align-items:center;font-size:15px}
+.stage{border-radius:18px;background:var(--bg);border:1px solid var(--line);padding:17px 17px;margin-top:14px;position:relative}
+.stage::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:99px;background:linear-gradient(180deg,var(--primary),#e9a05a)}
+.stage h3{margin:0 0 6px;padding-left:8px}
+.stage p,.stage ul,.stage .plate{margin-left:8px}
+.plate{background:var(--surface);border:1.5px dashed #eec3ac;border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px;line-height:1.65}
+@media(prefers-color-scheme:dark){.plate{border-color:#5a4038}}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button.act{min-height:52px;padding:12px 22px;border-radius:99px;border:none;background:var(--primary);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(217,79,109,.28)}
+button.act:active{transform:scale(.97)}
+button.ghost{background:var(--surface);color:var(--primary-dark);border:1.5px solid var(--line);box-shadow:none}
+.bigcount{font-size:40px;font-weight:900;text-align:center;color:var(--primary-dark);line-height:1.2;margin:6px 0 2px}
+.kick-box{background:var(--primary-soft);border-radius:18px;padding:16px 14px;margin-top:14px;text-align:center}
+.kick-box h3{margin:0 0 4px !important;text-align:left}
+.kick-box .small{text-align:left}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:28px 14px 8px;line-height:1.9}
+
+/* ---------- BOTTOM NAV + FLOATING ---------- */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));display:flex;gap:2px;box-shadow:0 -6px 24px rgba(46,34,32,.06)}
+@media(min-width:760px){.bottom-nav{display:none}}
+.bottom-nav a{flex:1;text-decoration:none;color:var(--muted);font-size:11px;font-weight:700;text-align:center;padding:7px 2px 5px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center}
+.bottom-nav a .bi{font-size:21px;line-height:1}
+.bottom-nav a.active{background:var(--primary-soft);color:var(--primary-dark)}
+.bottom-nav a.bn-danger{color:var(--red)}
+.bottom-nav a.bn-danger.active{background:var(--red-bg);color:var(--red)}
+.fab-danger{position:fixed;right:16px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:49;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 10px 24px rgba(180,35,42,.35);border:2px solid #fff}
+@media(min-width:760px){.fab-danger{bottom:26px}}
+.fab-danger:active{transform:scale(.94)}
+.to-top{position:fixed;right:16px;bottom:calc(160px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:49;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-lg);display:none;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+@media(min-width:760px){.to-top{bottom:94px}}
+.to-top.show{display:flex}
+
+/* widget */
+#widgetView{display:none}
+html[data-hatch-view="widget"] #appView{display:none}
+html[data-hatch-view="widget"] #widgetView{display:block;height:100vh;padding:22px 24px;font-family:inherit;color:var(--ink)}
+html[data-hatch-view="widget"] body{background:transparent;padding-bottom:0}
+html[data-hatch-view="widget"] .bottom-nav,html[data-hatch-view="widget"] .fab-danger,html[data-hatch-view="widget"] .to-top{display:none !important}
+#widgetView .w-big{font-size:48px;line-height:52px;font-weight:500}
+#widgetView .w-title{font-size:16px;line-height:22px;font-weight:700}
+#widgetView .w-body{font-size:14px;line-height:20px;color:var(--muted)}
+html[data-hatch-size="small"] #widgetView .w-extra{display:none}
+html[data-hatch-size="small"] #widgetView .w-big{font-size:30px;line-height:34px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+
+<!-- ============ WIDGET ============ -->
+<div id="widgetView" aria-hidden="true">
+  <div class="w-title">离宝宝出生还有</div>
+  <div class="w-big"><span class="js-days-left">137</span> 天</div>
+  <div class="w-body">现在 <span class="js-ga">20周3天</span> · 预产期 2027年5月1日</div>
+  <div class="w-body w-extra" style="margin-top:8px">当前最要紧：预约并完成大排畸（20–24周）</div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView">
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <h1>陪着你，一直到宝宝出生</h1>
+      <p class="sub">今天 <span id="todayStr">2026年12月15日</span> · 孕 <b class="js-ga">20周3天</b><br>预产期 <b>2027年5月1日（周六）</b> · 深圳</p>
+    </div>
+    <div class="heart" aria-hidden="true">🤰</div>
+  </div>
+  <div class="hero-grid">
+    <div class="hero-cell"><b class="js-days-left">137</b><span>天后见面</span></div>
+    <div class="hero-cell"><b class="js-ga-short">20+3</b><span>当前孕周</span></div>
+    <div class="hero-cell"><b id="stageName">孕中期</b><span>当前阶段</span></div>
+  </div>
+  <div class="progress"><i id="pregBar" style="width:51%"></i></div>
+  <p class="pnote">孕程已走过 <span id="pregPct">51%</span> · 打开先看今日打卡，其余要用时再翻</p>
+  <div class="week-focus">
+    <div class="wf-ic" aria-hidden="true">🎯</div>
+    <div><b>本周最要紧</b><span id="weekFocus">预约并完成大排畸（20–24周窗口），这是现在的第一优先级；同时把糖筛时间提前问好。</span></div>
+  </div>
+</header>
+
+<!-- 快捷入口：拇指一按就到 -->
+<div class="quick" aria-label="快捷入口">
+  <p class="quick-title">点一下就到 · 不用翻</p>
+  <div class="quick-grid">
+    <a href="#today"><span class="qi">☀️</span><span class="ql">今日打卡</span></a>
+    <a href="#food"><span class="qi">🍎</span><span class="ql">吃什么</span></a>
+    <a href="#checks"><span class="qi">🗓️</span><span class="ql">产检</span></a>
+    <a href="#notes"><span class="qi">📌</span><span class="ql">注意事项</span></a>
+    <a href="#bags"><span class="qi">🎒</span><span class="ql">待产包</span></a>
+    <a href="#danger" class="danger-link"><span class="qi">🚨</span><span class="ql">危险信号</span></a>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="章节导航">
+  <a href="#today">☀️ 今日打卡</a>
+  <a href="#food">🍎 吃什么</a>
+  <a href="#checks">🗓 产检时间线</a>
+  <a href="#notes">📌 注意事项</a>
+  <a href="#bags">🎒 待产包</a>
+  <a href="#danger">🚨 危险信号</a>
+</nav>
+
+<!-- ================= 今日打卡 ================= -->
+<section class="card" id="today">
+  <h2><span class="h-ic">☀️</span>今日打卡</h2>
+  <p class="lead">每天打开先看这里，勾完就是安心。补剂种类和剂量以产检医生医嘱为准，不要自己加量。</p>
+  <ul class="check" data-group="daily">
+    <li><label><input type="checkbox"><span class="ct"><b>🍽 今天吃什么（照这个吃）</b><span>早餐：鸡蛋＋牛奶/豆浆＋全麦主食；午餐：一掌心肉/鱼＋两拳蔬菜＋一拳杂粮饭；加餐：水果1个或酸奶1杯；晚餐：清淡蛋白＋绿叶菜，七八分饱。详见下方「吃什么」。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>💊 补剂按医嘱吃</b><span>叶酸（至少吃到孕3个月后，很多医生建议吃到生）、钙、铁、DHA、维生素D——医生开了哪样吃哪样，铁和钙错开2小时，铁配维C更好吸收。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>💧 喝水 1500–1700ml</b><span>少量多次，别等渴了再喝；睡前2小时少喝，减少夜里起夜。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>🥦 蔬菜吃够、蛋白吃够</b><span>蔬菜每天约500g（深色占一半）；蛋1个＋奶300–500ml＋肉/鱼/豆制品轮换。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>🚶‍♀️ 散步 20–30 分钟</b><span>饭后休息半小时再走，速度以能正常说话为准；不舒服、出血、宫缩立刻停。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>👶 感受胎动</b><span>现在（20周）胎动还不规律，有感觉就好；满28周后每天固定时间数胎动（下方有计数器）。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>😴 午休＋左侧卧</b><span>午休20–30分钟；晚上尽量左侧卧，腿间夹个枕头更舒服，醒来是平躺也不用焦虑，翻回来就行。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>🧦 爸爸今日任务</b><span>做饭/洗碗/拖地至少包一样；陪散步；睡前帮她泡脚或捏腿10分钟；问一句“今天哪里不舒服”。</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>📝 每周固定项（到日子才勾）</b><span>每周称1次体重（晨起空腹）、量1–2次血压并记下来，产检时给医生看。</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="daily"></i></div>
+  <div class="countline" data-count="daily">今日完成 0 / 9</div>
+
+  <div class="kick-box">
+    <h3>👶 胎动计数器（28周后每天用）</h3>
+    <p class="small">安静时段侧卧数：2小时内胎动≥10次为正常；明显变少、变弱或2小时不到10次，别等，直接去医院。点一下记一次：</p>
+    <div class="bigcount" id="kickNum">0 次</div>
+    <div class="btnrow" style="justify-content:center">
+      <button class="act" id="kickAdd" type="button">动了一次 ＋1</button>
+      <button class="act ghost" id="kickReset" type="button">清零重数</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 吃什么 ================= -->
+<section class="card" id="food">
+  <h2><span class="h-ic">🍎</span>吃什么 · 按阶段吃</h2>
+  <p class="lead">总原则：吃得杂、吃得鲜、吃得熟。一日三餐＋1–2次加餐，少油少盐少糖。下面每个阶段都给了重点、吃法和一天示范。本节是通用参考，<b>有妊娠糖尿病、贫血、甲状腺等问题时，一切以产检医生和营养门诊医嘱为准。</b></p>
+
+  <div class="stage">
+    <h3>现在 · 20–24周（孕中期黄金期）</h3>
+    <p><span class="tag">重点营养</span>钙、铁、DHA、蛋白质、维生素D。宝宝骨骼和大脑长得最快，胃口也恢复了，是补营养的窗口期，但不是“一个人吃两人份”——每天只需比孕前多约300大卡（约一个鸡蛋＋一杯奶＋半个苹果）。</p>
+    <ul>
+      <li><b>钙：</b>奶/酸奶300–500ml/天，豆腐、深绿叶菜、虾皮轮换着吃；医生开了钙片就按时吃，睡前吃吸收更好。</li>
+      <li><b>铁：</b>每周2–3次红肉（牛、羊、瘦猪肉）、每周1次动物肝脏或血制品（少量，约25–50g）；配橙子、猕猴桃等维C水果帮助吸收，吃铁剂前后1小时别喝茶和咖啡。</li>
+      <li><b>DHA：</b>每周吃2–3次鱼，优先低汞的：三文鱼、鲈鱼、鳕鱼、黄花鱼、带鱼。</li>
+      <li><b>主食粗细搭配：</b>白米白面占一半就行，另一半换糙米、燕麦、玉米、红薯。</li>
+    </ul>
+    <div class="plate"><b>一天示范：</b>早餐 燕麦牛奶粥＋水煮蛋＋小番茄｜上午加餐 苹果1个｜午餐 杂粮饭＋清蒸鲈鱼＋蒜蓉西兰花＋紫菜蛋汤｜下午加餐 无糖酸奶＋核桃2个｜晚餐 番茄牛肉面（多菜少面）或瘦肉粥＋凉拌菠菜（焯熟）</div>
+  </div>
+
+  <div class="stage">
+    <h3>24–28周（糖筛阶段 · 控糖是头等大事）</h3>
+    <p><span class="tag">重点营养</span>控糖、控体重增速、继续补铁钙。24–28周做糖筛（OGTT），这阶段甜食和精细主食最容易让血糖和体重一起飙。</p>
+    <ul>
+      <li><b>少吃：</b>奶茶、果汁（榨汁≈喝糖水）、蛋糕、糯米制品、白粥（升糖快）、荔枝/芒果/榴莲等高糖水果一次别超一小碗。</li>
+      <li><b>吃法改顺序：</b>先吃菜→再吃肉→最后吃主食，餐后血糖稳得多；每餐七八分饱，主食每餐约一拳。</li>
+      <li><b>水果每天200–350g就够</b>（约1–2个拳头），分两次吃，不要饭后马上吃。</li>
+      <li>若糖筛不过、确诊妊娠糖尿病：严格按营养门诊的餐单走，主食定量分餐，餐后散步15–30分钟，监测血糖并记录。</li>
+    </ul>
+    <div class="plate"><b>一天示范：</b>早餐 全麦面包＋鸡蛋＋纯牛奶｜加餐 黄瓜/小番茄｜午餐 糙米饭一拳＋白灼虾＋清炒时蔬＋豆腐汤｜加餐 酸奶（无糖）｜晚餐 荞麦面＋鸡胸/豆腐＋大拌菜（少油）</div>
+  </div>
+
+  <div class="stage">
+    <h3>28–36周（孕晚期前半 · 防贫血、防便秘）</h3>
+    <p><span class="tag">重点营养</span>铁（防贫血）、钙、优质蛋白、膳食纤维。子宫顶到胃，一次吃不下太多，改成少食多餐（一天5–6顿小餐）。</p>
+    <ul>
+      <li><b>贫血预防：</b>红肉频率加到每周3–4次；查出血红蛋白低就按医嘱吃铁剂，别靠食补硬扛。</li>
+      <li><b>便秘：</b>每天蔬菜500g＋水果＋全谷物，晨起一杯温水，西梅、火龙果、酸奶对很多人有效；别用泻药和开塞露硬撑，有问题问医生。</li>
+      <li><b>胃灼热/反酸：</b>晚餐别太晚、别太饱，饭后别马上躺，睡前3小时少进食，枕头垫高一点。</li>
+      <li><b>水肿：</b>不是喝水喝的，别限水；少盐、久坐久站每小时活动一下，晚上抬高腿。若水肿突然加重＋头痛眼花，立刻就医（见危险信号）。</li>
+    </ul>
+    <div class="plate"><b>一天示范：</b>早餐 小米粥＋鸡蛋羹｜加餐 牛奶一杯｜午餐 米饭＋土豆炖牛肉（土豆算主食，米饭减量）＋清炒油麦菜｜加餐 火龙果半个｜晚餐 虾仁豆腐煲＋杂粮馒头｜睡前加餐 温牛奶小杯（反酸的人取消）</div>
+  </div>
+
+  <div class="stage">
+    <h3>36周–生产（足月冲刺 · 吃清淡、攒体力）</h3>
+    <p><span class="tag">重点营养</span>易消化、高蛋白、补铁储备。为分娩攒体力，也为产后出血和哺乳留储备。</p>
+    <ul>
+      <li>少吃油腻大补汤（老火汤、浓鸡汤脂肪多、营养少，还长胖）；喝汤吃肉，营养在肉里。</li>
+      <li>临产前兆出现后（见红、阵痛）：趁能吃赶紧吃易消化的——面条、粥、馄饨、鸡蛋羹，少量多次，这是产程的“燃料”。</li>
+      <li>待产包里备巧克力、功能饮料、吸管杯，产程中补充能量听助产士安排。</li>
+      <li>最后几周体重别猛涨：每周约0.3–0.5kg为宜，涨太快产检时主动跟医生说。</li>
+    </ul>
+    <div class="plate"><b>一天示范：</b>早餐 鸡蛋面＋青菜｜加餐 香蕉1根｜午餐 软米饭＋清蒸鱼＋冬瓜排骨汤（吃肉喝汤）｜加餐 酸奶｜晚餐 瘦肉粥＋炒时蔬，早点吃、吃清淡</div>
+  </div>
+
+  <h3>💊 补剂一览（以医嘱为准）</h3>
+  <div class="table-scroll"><table>
+    <tr><th>补剂</th><th>为什么</th><th>怎么吃</th></tr>
+    <tr><td>叶酸</td><td>预防神经管缺陷</td><td>孕前3个月到至少孕3个月；很多医生建议吃到分娩，按医嘱</td></tr>
+    <tr><td>钙</td><td>宝宝骨骼、妈妈防抽筋</td><td>孕中期起需求大增；与铁错开2小时，睡前吃较好</td></tr>
+    <tr><td>铁</td><td>防缺铁性贫血</td><td>查血后按医嘱；配维C，避开茶、咖啡、牛奶同服</td></tr>
+    <tr><td>DHA</td><td>宝宝脑眼发育</td><td>能吃够深海低汞鱼可食补为主，不足再按医嘱补</td></tr>
+    <tr><td>维生素D</td><td>帮助钙吸收</td><td>多晒太阳（避开暴晒）；是否补看化验和医嘱</td></tr>
+    <tr><td>复合维生素</td><td>兜底微量元素</td><td>不要和铁剂、钙片自己叠加乱吃，拿给医生看成分再决定</td></tr>
+  </table></div>
+  <p class="small">⚠️ 任何保健品、偏方、药膳（如大量阿胶、燕窝进补）先问医生；不要自行服用中药、减肥茶、通便茶。</p>
+
+  <h3>🚫 要少吃或避免的（整个孕期）</h3>
+  <ul>
+    <li><b>绝对避免：</b>酒精（任何含酒食物、料酒多的菜也注意）、生鱼片/刺身、未全熟的肉和蛋（溏心蛋、五分熟牛排）、生蚝生贝、未消毒的生奶和软奶酪。</li>
+    <li><b>高汞鱼少吃或不吃：</b>鲨鱼、旗鱼、大眼金枪鱼、马鲛鱼（大王马鲛）；普通鱼选低汞的吃。</li>
+    <li><b>咖啡因限量：</b>咖啡＋茶＋可乐＋巧克力合计，咖啡因每天≤200mg（约一杯中杯美式），能少则少。</li>
+    <li><b>卫生风险：</b>凉拌菜、卤味摊、隔夜菜、生腌海鲜风险高（李斯特菌），尽量现做现吃、彻底加热；水果洗净削皮。</li>
+    <li><b>少吃：</b>油炸、烧烤、腌制（咸鱼腊肉）、动物内脏过量、含糖饮料、反式脂肪点心。</li>
+    <li><b>别迷信忌口：</b>螃蟹、山楂、薏米等民间说法多数没有可靠证据，正常量吃螃蟹（蒸熟）一般没问题；真正要忌的是上面生、酒、汞、卫生四类。不放心就产检时问医生。</li>
+  </ul>
+
+  <h3>⚖️ 体重增长参考（整个孕期总量）</h3>
+  <div class="table-scroll"><table>
+    <tr><th>孕前体型（BMI）</th><th>总增重参考</th><th>中晚期每周约</th></tr>
+    <tr><td>偏瘦（&lt;18.5）</td><td>12.5–18 kg</td><td>约 0.5 kg</td></tr>
+    <tr><td>正常（18.5–24.9）</td><td>11.5–16 kg</td><td>约 0.4 kg</td></tr>
+    <tr><td>超重（25–29.9）</td><td>7–11.5 kg</td><td>约 0.3 kg</td></tr>
+    <tr><td>肥胖（≥30）</td><td>5–9 kg</td><td>约 0.2 kg</td></tr>
+  </table></div>
+  <p class="small">双胎增重更多。以上是通用参考区间，个人目标听产检医生的。涨太快→先砍奶茶甜点和精细主食，别节食；涨太慢→加餐加优质蛋白，及时跟医生说。</p>
+
+  <details>
+    <summary>常见不适的饮食应对（便秘 / 贫血 / 水肿 / 反酸 / 抽筋）</summary>
+    <ul>
+      <li><b>便秘：</b>纤维＋水＋运动三件套；西梅汁、火龙果、奇异果可试；超过3天没排便或腹痛，问医生再用药。</li>
+      <li><b>贫血（头晕、乏力、脸色白）：</b>先查血，食补＋铁剂双管；别只喝红糖水、红枣水，没用还长糖。</li>
+      <li><b>水肿：</b>控盐不控水，少吃外卖和加工食品；睡觉垫高小腿；单侧腿肿痛、或肿到脸和手，立即就医。</li>
+      <li><b>反酸烧心：</b>少食多餐、晚餐提前、忌辛辣油腻和薄荷，饭后散步。</li>
+      <li><b>腿抽筋：</b>多在夜间，先排查钙和镁；睡前拉伸小腿、泡脚；抽筋时扳脚背向自己方向拉。</li>
+      <li><b>血糖高：</b>主食定量、粗细搭配、餐后走一走，按营养门诊方案监测记录。</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= 产检时间线 ================= -->
+<section class="card" id="checks">
+  <h2><span class="h-ic sage">🗓️</span>产检全时间线</h2>
+  <p class="lead">从现在到生的每一次产检和大事都在这，约好一次勾一次。具体周数以你们建档医院的安排为准，有出入听医院的。</p>
+  <div class="filter-row">
+    <button class="chip-btn" id="filterChecks" type="button">只看还没做的</button>
+  </div>
+  <ul class="tl" data-group="checks">
+    <li><input type="checkbox" id="c1"><div><span class="when">20–24周</span> <span class="tt">大排畸超声（系统产前超声）</span><div class="td">现在最要紧的一项，查宝宝结构发育。热门医院要提前预约，没约今天就约。检查前不用空腹。</div></div></li>
+    <li><input type="checkbox" id="c2"><div><span class="when">20–24周</span> <span class="tt">常规产检：血压、体重、宫高、胎心、尿常规</span><div class="td">把体重血压记录带上；有不舒服（头痛、水肿、胎动异常）主动说。</div></div></li>
+    <li><input type="checkbox" id="c3"><div><span class="when">24–28周</span> <span class="tt">糖筛 OGTT（75g 葡萄糖耐量）</span><div class="td">空腹抽血，前一晚22点后禁食；带点吃的，抽完马上吃。结果异常→营养门诊控糖。</div></div></li>
+    <li><input type="checkbox" id="c4"><div><span class="when">24–28周</span> <span class="tt">血常规复查（看贫血）</span><div class="td">常与糖筛同次完成；血红蛋白低就按医嘱补铁。</div></div></li>
+    <li><input type="checkbox" id="c5"><div><span class="when">28周起</span> <span class="tt">产检加密到每2周一次 · 开始每天数胎动</span><div class="td">28周是分界线：之后胎动有规律，异常是求救信号，别大意。</div></div></li>
+    <li><input type="checkbox" id="c6"><div><span class="when">28–32周</span> <span class="tt">小排畸超声（胎儿生长超声）</span><div class="td">看生长发育、胎位、羊水、胎盘位置；同时复查血尿常规。</div></div></li>
+    <li><input type="checkbox" id="c7"><div><span class="when">30–32周</span> <span class="tt">确定分娩医院 · 了解产科床位与入院流程</span><div class="td">问清：急诊在哪、夜里从哪个门进、停车在哪、陪产政策、待产包医院提供哪些。</div></div></li>
+    <li><input type="checkbox" id="c8"><div><span class="when">32–34周</span> <span class="tt">胎心监护开始（按医院安排）· 复查肝肾功能等</span><div class="td">监护前吃点东西，宝宝活跃时容易过；不过会复查，别慌。</div></div></li>
+    <li><input type="checkbox" id="c9"><div><span class="when">34–36周</span> <span class="tt">评估胎位 · 臀位听医生方案</span><div class="td">不要自己在家做矫正操或艾灸，方法和风险听医生的。</div></div></li>
+    <li><input type="checkbox" id="c10"><div><span class="when">35–37周</span> <span class="tt">B族链球菌（GBS）筛查</span><div class="td">阴道＋直肠拭子，无痛。阳性不吓人，分娩时用抗生素预防即可。</div></div></li>
+    <li><input type="checkbox" id="c11"><div><span class="when">36周起</span> <span class="tt">产检改为每周一次 · 每周胎心监护</span><div class="td">待产包36周前打包完毕放门口（见下方清单）。</div></div></li>
+    <li><input type="checkbox" id="c12"><div><span class="when">37周</span> <span class="tt">足月评估：骨盆、胎儿大小、分娩方式讨论</span><div class="td">把分娩意愿和疑问一次问清：顺产条件、无痛分娩（麻醉评估）、剖宫产指征、陪产。</div></div></li>
+    <li><input type="checkbox" id="c13"><div><span class="when">37–40周</span> <span class="tt">每周产检＋监护 · 每天认真数胎动</span><div class="td">随时可能发动，夜里有动静按「住院时机」判断，别硬等天亮。</div></div></li>
+    <li><input type="checkbox" id="c14"><div><span class="when">40周</span> <span class="tt">到预产期（5月1日）还没生：正常，别焦虑</span><div class="td">只有约5%的宝宝在预产期当天出生。按医生安排加密监护。</div></div></li>
+    <li><input type="checkbox" id="c15"><div><span class="when">41周</span> <span class="tt">过期未生：入院评估，听医生安排催产</span><div class="td">41周后胎盘老化风险上升，一般不建议拖过41周，方案听产科的。</div></div></li>
+  </ul>
+  <div class="bar"><i data-bar="checks"></i></div>
+  <div class="countline" data-count="checks">产检完成 0 / 15</div>
+</section>
+
+<!-- ================= 注意事项 ================= -->
+<section class="card" id="notes">
+  <h2><span class="h-ic sage">📌</span>注意事项 · 事无巨细</h2>
+  <p class="lead">生活里每一件小事，想到哪写到哪。原则只有一条：拿不准的，下次产检问医生；出现危险信号不等产检、直接去医院。</p>
+
+  <div class="grid2">
+    <div class="mini"><h4>🏃‍♀️ 运动与休息</h4><ul>
+      <li>推荐：散步、孕妇瑜伽（专业课）、游泳、固定单车；每天合计约30分钟中等强度。</li>
+      <li>避免：跑跳、对抗性运动、潜水、热瑜伽、容易摔倒和撞击腹部的活动。</li>
+      <li>有出血、宫缩、前置胎盘、宫颈短等情况，运动听医嘱，可能需要卧床。</li>
+      <li>避免长时间站立或久坐，每小时起来走几分钟，防血栓和水肿。</li>
+    </ul></div>
+    <div class="mini"><h4>😴 睡眠姿势</h4><ul>
+      <li>孕晚期以左侧卧为主，利于胎盘供血；用孕妇枕托腹、夹腿。</li>
+      <li>平躺觉得头晕、胸闷（仰卧位低血压）就马上侧过来。</li>
+      <li>睡前少刷手机、少喝水；失眠别硬躺，起来坐一会再睡；不用安眠药。</li>
+    </ul></div>
+    <div class="mini"><h4>🚗 出行与开车</h4><ul>
+      <li>安全带系在肚子下方（腰带压胯骨、肩带从胸前过），不要压肚子。</li>
+      <li>孕晚期尽量坐后排或副驾调后；长途每1–2小时下车活动。</li>
+      <li>36周后避免远行和坐飞机（航空公司多要求36周前）；出门手机、产检本随身。</li>
+      <li>上下楼梯扶扶手，雨天、夜间出门爸爸陪着。</li>
+    </ul></div>
+    <div class="mini"><h4>❤️ 同房</h4><ul>
+      <li>产检无异常的孕中期一般可以，动作轻柔、注意卫生。</li>
+      <li>有出血、腹痛、前置胎盘、宫颈问题、破水或医生明说禁止的，立刻停并遵医嘱。</li>
+      <li>孕晚期临近预产期是否继续，产检时问医生。</li>
+    </ul></div>
+    <div class="mini"><h4>🛁 洗澡与护肤</h4><ul>
+      <li>淋浴为主，水温37–40℃，时间别太长；浴室防滑垫＋扶手，爸爸在附近。</li>
+      <li>不用过热泡澡、汗蒸、桑拿（高温对胎儿不好）。</li>
+      <li>护肤选成分简单的保湿类；避开维A酸类产品、来路不明的美白祛斑产品；防晒以遮阳＋物理防晒为主。</li>
+      <li>不染发烫发、不做美甲光疗（气味和化学品），至少避开孕早期和密闭环境。</li>
+    </ul></div>
+    <div class="mini"><h4>💊 用药禁忌</h4><ul>
+      <li><b>任何药先问医生或药师，包括感冒药、止痛药、外用药、中药、保健品。</b></li>
+      <li>发烧≥38.5℃别硬扛，及时就医；对乙酰氨基酚是孕期相对常用的退烧药，但也要遵医嘱剂量。</li>
+      <li>把正在吃的补剂和药列个清单，每次产检给医生看。</li>
+      <li>家里备药箱和妈妈的药分开放，避免误拿。</li>
+    </ul></div>
+    <div class="mini"><h4>💉 疫苗与口腔</h4><ul>
+      <li>流感季建议打流感灭活疫苗；百白破（Tdap）多在27–36周建议接种，问产检医生当地安排。</li>
+      <li>孕期牙龈易出血发炎：每天刷牙2次＋牙线，牙疼别忍，孕中期是相对安全的看牙窗口，洗牙和补牙一般可做，先告知牙医孕周。</li>
+    </ul></div>
+    <div class="mini"><h4>🧠 情绪与压力</h4><ul>
+      <li>激素波动、睡不好、担心生产，情绪起伏很正常，不是矫情。</li>
+      <li>爸爸的活：多听少讲道理，不舒服先共情；发现她持续低落、失眠、吃不下超过2周，陪她产检时告诉医生。</li>
+      <li>少看贩卖焦虑的内容；生产知识学正规渠道，越懂越不怕。</li>
+      <li>提前上一次产科的分娩预习课/助产士门诊，两个人一起去。</li>
+    </ul></div>
+    <div class="mini"><h4>💼 职场与家务分工</h4><ul>
+      <li>避免熬夜加班和接触化学品、辐射岗位；久坐岗位每小时起身活动。</li>
+      <li>产假、生育津贴的申请材料和时间提前问公司人事（各地政策不同）。</li>
+      <li>家务重新分工：提重物、爬高、弯腰拖地、铲猫砂全部归爸爸；她的活只剩轻便的。</li>
+      <li>37周后尽量别让她单独在家过夜，手机保持畅通。</li>
+    </ul></div>
+    <div class="mini"><h4>🏠 家里环境与安全</h4><ul>
+      <li>新家具、新装修先充分通风散味，她不住刚装修的房间；不用空气清新剂和浓香薰。</li>
+      <li>浴室、走廊加防滑和夜灯；常用物品放到不用弯腰/踮脚的位置。</li>
+      <li>提前规划婴儿床位置：远离窗帘绳、插座加保护盖这些等宝宝会爬再细化，现在先把床和尿布台区域腾出来。</li>
+      <li>二手婴儿用品（床、车座椅）检查结构和有效期，安全座椅建议买新的。</li>
+    </ul></div>
+    <div class="mini"><h4>🐱 宠物与卫生</h4><ul>
+      <li>养猫：铲猫砂归爸爸，她不接触猫粪（弓形虫）；摸完宠物洗手，宠物驱虫疫苗按时做。</li>
+      <li>不吃生食的习惯同样适用于喂宠物的生骨肉，处理完洗手消毒。</li>
+      <li>勤洗手、公筷分餐；流感季少去人挤人的密闭场所，必须去戴口罩。</li>
+    </ul></div>
+    <div class="mini"><h4>🎵 胎教与胎动记录</h4><ul>
+      <li>胎教不用搞复杂：爸爸每天对着肚子说10分钟话、读段绘本，就是最好的声音刺激。</li>
+      <li>音乐音量别贴肚子放大声；她心情好、休息好，比任何胎教课都重要。</li>
+      <li>28周后固定每天数胎动（早中晚各一次或晚间一次2小时计数），记在本页计数器或本子上，异常规律比单次数值更重要。</li>
+    </ul></div>
+    <div class="mini"><h4>🤱 分娩方式与母乳准备</h4><ul>
+      <li>顺产还是剖宫产，听产科评估，不提前焦虑、不迷信“必须顺”或“剖轻松”。</li>
+      <li>提前了解无痛分娩：37周评估时问麻醉门诊怎么约、什么情况打不了。</li>
+      <li>母乳准备：孕期不用“按摩开奶”等折腾；备哺乳内衣、吸奶器（可产后按需买）、乳头霜；上一次母乳喂养课。</li>
+      <li>奶粉备一小罐应急即可，不用囤；奶瓶2个、奶嘴按新生儿型号。</li>
+    </ul></div>
+    <div class="mini"><h4>🌙 月子安排（现在就定，别等生完）</h4><ul>
+      <li>谁来照顾先定好：月嫂（热门的要提前3–6个月定，现在就该看）、月子中心、还是家里人，37周前落定。</li>
+      <li>月子房：安静、能通风、温度适宜，床品换洗多备一套，夜灯和哺乳椅/靠垫到位。</li>
+      <li>提前备好一周量的易做食材和分装冻肉，她坐月子时爸爸做饭不抓瞎。</li>
+      <li>探视规矩提前说好：新生儿怕感染，感冒的人不进门，探视洗手、别亲宝宝。</li>
+    </ul></div>
+    <div class="mini"><h4>🪪 证件、手续与费用</h4><ul>
+      <li>生育登记（准生/生育服务登记）：多在社区或线上办，提前问清当地流程，别等住院才发现缺材料。</li>
+      <li>医保：确认产检和分娩的医保/生育保险报销范围、定点医院要求、异地就医备案（如果跨市生）。</li>
+      <li>出生医学证明怎么办、宝宝上户口和医保（新生儿医保越早办越好，很多地方要求出生后一定期限内）提前查当地政策。</li>
+      <li>住院押金、支付方式提前问医院；银行卡和手机支付额度确认够用。</li>
+    </ul></div>
+    <div class="mini"><h4>👨 爸爸专属清单</h4><ul>
+      <li>背熟：医院路线（白天/夜里两个版本）、急诊入口、停车场、产科电话。</li>
+      <li>手机存好：产科电话、医院总机、120、月嫂/家人电话；车里常备油/电过半。</li>
+      <li>学会：数宫缩（用手机计时）、判断破水（垫护垫看是否持续流液）、陪产时扶、喂水、擦汗、传话。</li>
+      <li>情绪稳定剂：她疼的时候不玩手机、不说“别叫了”，听助产士指挥，让她骂就让她骂。</li>
+    </ul></div>
+  </div>
+
+  <div class="callout amber">
+    <b>🏥 住院时机判断（出现任一条就出发去医院）：</b>
+    <ul>
+      <li><b>规律宫缩：</b>初产妇约5分钟一次、每次持续约1分钟、持续1小时（“5-1-1”），越来越强、休息不缓解。</li>
+      <li><b>破水：</b>液体不受控制流出（区别于漏尿）——平躺垫高臀部，立刻去医院，记下时间和颜色。</li>
+      <li><b>见红量大</b>（像月经量）或鲜红出血。</li>
+      <li><b>胎动明显减少或消失。</b></li>
+      <li>经产妇产程更快，宫缩规律就尽早出发。拿不准就打产科电话问，别在家硬猜。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 待产包 ================= -->
+<section class="card" id="bags">
+  <h2><span class="h-ic">🎒</span>待产包 · 36周前到位</h2>
+  <p class="lead">买一件勾一件。先问分娩医院提供什么（很多医院有待产包、宝宝衣服），别重复买。</p>
+  <div class="filter-row">
+    <button class="chip-btn" id="filterBags" type="button">只看还没买的</button>
+    <span class="small" style="align-self:center">总进度看最下面粉色条</span>
+  </div>
+
+  <h3>👩 妈妈包</h3>
+  <ul class="check" data-group="mom">
+    <li><label><input type="checkbox"><span class="ct"><b>产褥垫 20片＋一次性内裤 10条</b><span>产后恶露用，刀纸听医院要求备</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>夜用卫生巾/安心裤</b><span>恶露后期用，多备不亏</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>哺乳内衣 2–3件＋防溢乳垫</b><span>前开扣睡衣2套，方便喂奶和检查</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>吸管杯＋弯头吸管</b><span>产程和剖宫产后躺着喝水全靠它</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>洗漱包＋毛巾＋盆</b><span>软毛牙刷、护肤品小样、梳子、发圈</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>出院衣服一套（宽松）＋包脚跟拖鞋、袜子</b><span>按5月初深圳天气备，别按孕前尺码</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>巧克力、功能饮料、小零食</b><span>产程补能量</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>手机充电器（长线）＋充电宝</b><span>产房里线短够不着</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="mom"></i></div><div class="countline" data-count="mom">0 / 8</div>
+
+  <h3>👶 宝宝包</h3>
+  <ul class="check" data-group="baby">
+    <li><label><input type="checkbox"><span class="ct"><b>NB码纸尿裤 1包</b><span>别囤多，宝宝长得快；备一包S码</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>新生儿衣服 3–4套（52码）</b><span>和尚服/连体衣，先洗晒再打包</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>包被 2条</b><span>出院抱着用，5月备薄款＋一条稍厚的</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>小毛巾/口水巾 4–6条、浴巾1条</b><span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>奶瓶 2个＋小罐奶粉（应急）</b><span>母乳没下来时备用，听医护指导喂</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>湿巾、棉柔巾、护臀膏</b><span>各1份即可</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>婴儿提篮/安全座椅</b><span>出院坐车必须用，提前装好在车上</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="baby"></i></div><div class="countline" data-count="baby">0 / 7</div>
+
+  <h3>👨 爸爸陪产包</h3>
+  <ul class="check" data-group="dad">
+    <li><label><input type="checkbox"><span class="ct"><b>换洗衣服＋洗漱用品</b><span>陪护可能住2–4天</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>水杯、干粮、现金零钱</b><span>夜里食堂不开门时救命</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>拖鞋、薄外套</b><span>产房和病房空调冷</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>相机/手机清好内存</b><span>第一张照片别卡在“存储空间不足”</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="dad"></i></div><div class="countline" data-count="dad">0 / 4</div>
+
+  <h3>🪪 证件材料包（单独一个文件袋，常放车上）</h3>
+  <ul class="check" data-group="docs">
+    <li><label><input type="checkbox"><span class="ct"><b>双方身份证＋户口本＋结婚证</b><span>原件＋复印件各2份，办出生证明要用</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>医保卡/社保卡＋银行卡</b><span>确认余额和支付限额</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>产检本（母子健康手册）＋全部产检报告</b><span>按时间排好，大排畸、糖筛、血型报告放最上面</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>生育登记证明（按当地要求）</b><span>提前办好，别临产才发现缺</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="docs"></i></div><div class="countline" data-count="docs">0 / 4</div>
+
+  <h3>🏠 家里 / 月子准备</h3>
+  <ul class="check" data-group="home">
+    <li><label><input type="checkbox"><span class="ct"><b>婴儿床＋床品（洗晒好）</b><span>床上不放枕头、毛绒玩具，防窒息</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>尿布台或换尿布区域＋隔尿垫</b><span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>宝宝洗澡盆＋水温计＋婴儿沐浴露</b><span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>月嫂/月子中心/照顾人已定好</b><span>合同、到岗时间、上户要求谈清</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>冰箱备一周食材＋分装冻肉</b><span>她出院回家就能吃上热饭</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>洗衣：宝宝衣物用婴儿洗衣液先洗一遍</b><span>大人的待产包衣物也全部洗晒</span></span></label></li>
+    <li><label><input type="checkbox"><span class="ct"><b>车：安全座椅装好、油/电过半、路线演练一次</b><span>夜里跑一遍急诊路线，计时</span></span></label></li>
+  </ul>
+  <div class="bar"><i data-bar="home"></i></div><div class="countline" data-count="home">0 / 7</div>
+
+  <div class="callout rose"><b>🎒 全部待产准备进度：</b><span data-count="all">0 / 30</span><div class="bar"><i data-bar="all"></i></div></div>
+</section>
+
+<!-- ================= 危险信号 ================= -->
+<section class="card" id="danger">
+  <h2><span class="h-ic red">🚨</span>危险信号 · 别等</h2>
+  <div class="callout red" style="margin-top:10px">
+    <h3>出现任何一条，直接去医院或打 120</h3>
+    <ul>
+      <li><b>阴道出血</b>（任何孕周，鲜红或量多）</li>
+      <li><b>破水</b>：液体涌出或持续渗漏，尤其液体发绿、发黄、有异味</li>
+      <li><b>胎动明显减少、变弱或消失</b>（28周后尤其要紧）</li>
+      <li><b>剧烈或持续腹痛</b>、肚子发硬不放松</li>
+      <li><b>头痛不缓解、眼花、看东西模糊、上腹痛</b>（警惕子痫前期）</li>
+      <li><b>水肿突然加重</b>，肿到脸和手，体重几天内猛涨</li>
+      <li><b>发烧 ≥38.5℃</b>、寒战；或阴道分泌物异味、瘙痒伴腹痛</li>
+      <li><b>规律宫缩出现在37周之前</b>（早产迹象）</li>
+      <li>摔倒、车祸、撞到肚子——哪怕没症状也要去医院检查</li>
+    </ul>
+    <p style="margin-bottom:0"><b>产科电话和医院地址请手写贴在冰箱上，并存进两个人的手机通讯录置顶。</b></p>
+  </div>
+  <div class="btnrow">
+    <a href="tel:120" style="flex:1;text-decoration:none"><button class="act" type="button" style="width:100%;background:var(--red);box-shadow:0 6px 16px rgba(180,35,42,.28)">📞 一键拨打 120</button></a>
+  </div>
+  <p class="small" style="margin-top:14px">本工具是家庭陪产提醒，内容为通用健康知识，不能替代产检医生的诊断和医嘱。每次产检的个体化要求（补剂剂量、运动限制、饮食调整、分娩方案）以你们医生的说法为准。</p>
+</section>
+
+<footer>
+  预产期 2027年5月1日 · 从20周3天（2026年12月15日）开始陪跑<br>
+  两个人一起勾、一起准备，宝宝的东西一件都不会落下。<br>
+  <span style="opacity:.8">把这个页面加到手机桌面，下次点图标就能打开。</span>
+</footer>
+
+</div>
+</div>
+
+<!-- 底部拇指导航：单手就能点 -->
+<nav class="bottom-nav" aria-label="底部快捷导航">
+  <a href="#today" data-nav="today"><span class="bi">☀️</span>今日</a>
+  <a href="#food" data-nav="food"><span class="bi">🍎</span>吃什么</a>
+  <a href="#checks" data-nav="checks"><span class="bi">🗓️</span>产检</a>
+  <a href="#bags" data-nav="bags"><span class="bi">🎒</span>待产包</a>
+  <a href="#danger" data-nav="danger" class="bn-danger"><span class="bi">🚨</span>急诊</a>
+</nav>
+<a class="fab-danger" href="#danger" aria-label="危险信号，紧急情况看这里">🚨</a>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+// ---- dates + week focus ----
+(function(){
+  var due = new Date(2027,4,1);
+  var start = new Date(due.getTime() - 280*86400000);
+  var now = new Date(); now.setHours(0,0,0,0);
+  var gaDays = Math.floor((now - start)/86400000);
+  var left = Math.round((due - now)/86400000);
+  var w = Math.floor(gaDays/7), d = gaDays%7;
+  var gaText, gaShort;
+  if(gaDays < 0){ gaText = "还没开始"; gaShort = "—"; }
+  else if(left < 0){ gaText = "已过预产期 " + Math.abs(left) + " 天"; gaShort = "40+"; }
+  else { gaText = w + "周" + d + "天"; gaShort = w + "+" + d; }
+  document.querySelectorAll('.js-ga').forEach(function(e){e.textContent = gaText;});
+  document.querySelectorAll('.js-ga-short').forEach(function(e){e.textContent = gaShort;});
+  document.querySelectorAll('.js-days-left').forEach(function(e){e.textContent = left < 0 ? 0 : left;});
+  var pct = Math.max(0, Math.min(100, Math.round(gaDays/280*100)));
+  var bar = document.getElementById('pregBar'); if(bar) bar.style.width = pct + '%';
+  var pctEl = document.getElementById('pregPct'); if(pctEl) pctEl.textContent = pct + '%';
+  var stage = gaDays < 98 ? "孕早期" : gaDays < 196 ? "孕中期" : gaDays < 259 ? "孕晚期" : "足月冲刺";
+  var st = document.getElementById('stageName'); if(st) st.textContent = stage;
+  var days = ['日','一','二','三','四','五','六'];
+  var ts = document.getElementById('todayStr'); if(ts) ts.textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日（周" + days[now.getDay()] + "）";
+  // dynamic week focus
+  var focus = "";
+  if(w < 24) focus = "预约并完成大排畸（20–24周窗口），这是现在的第一优先级；同时提前问好糖筛的时间。";
+  else if(w < 28) focus = "本周重点是糖筛 OGTT：提前空腹准备，抽完马上吃东西；同时复查血常规看有没有贫血。";
+  else if(w < 32) focus = "28周起每天固定时间数胎动；安排小排畸，并开始定分娩医院、问清夜里急诊入口。";
+  else if(w < 35) focus = "开始胎心监护（按医院安排），复查胎位；待产包可以开始一件件买起来了。";
+  else if(w < 37) focus = "做 GBS 筛查，待产包36周前打包放门口；月嫂/月子安排本周落定，别再拖。";
+  else if(w < 40) focus = "已足月：每周产检＋胎心监护，每天认真数胎动；规律宫缩、破水、胎动减少立刻去医院。";
+  else focus = "已到/过预产期很常见：按医生安排加密监护，41周未生听医生安排入院评估。";
+  var wf = document.getElementById('weekFocus'); if(wf && focus) wf.textContent = focus;
+})();
+
+// ---- checkbox progress (in-session) ----
+function markDone(){
+  document.querySelectorAll('.check li, .tl li').forEach(function(li){
+    var box = li.querySelector('input[type="checkbox"]');
+    if(box) li.classList.toggle('done-item', !!box.checked);
+  });
+}
+function refreshGroup(name){
+  var boxes = document.querySelectorAll('[data-group="'+name+'"] input[type="checkbox"]');
+  var done = 0; boxes.forEach(function(b){ if(b.checked) done++; });
+  document.querySelectorAll('[data-bar="'+name+'"]').forEach(function(b){ b.style.width = (boxes.length? done/boxes.length*100 : 0) + '%'; });
+  document.querySelectorAll('[data-count="'+name+'"]').forEach(function(c){
+    c.textContent = (name==='daily' ? '今日完成 ' : name==='checks' ? '产检完成 ' : '') + done + ' / ' + boxes.length;
+  });
+  return [done, boxes.length];
+}
+var groups = ['daily','checks','mom','baby','dad','docs','home'];
+function refreshAll(){
+  groups.forEach(function(g){ refreshGroup(g); });
+  var d=0,t=0;
+  ['mom','baby','dad','docs','home'].forEach(function(g){
+    var boxes = document.querySelectorAll('[data-group="'+g+'"] input[type="checkbox"]');
+    boxes.forEach(function(b){ t++; if(b.checked) d++; });
+  });
+  document.querySelectorAll('[data-bar="all"]').forEach(function(b){ b.style.width = (t? d/t*100:0)+'%'; });
+  document.querySelectorAll('[data-count="all"]').forEach(function(c){ c.textContent = d + ' / ' + t; });
+  markDone();
+}
+document.querySelectorAll('input[type="checkbox"]').forEach(function(b){ b.addEventListener('change', refreshAll); });
+refreshAll();
+
+// ---- filters: only unchecked ----
+function bindFilter(id){
+  var btn = document.getElementById(id); if(!btn) return;
+  btn.addEventListener('click', function(){
+    var on = document.body.classList.toggle('only-unchecked');
+    document.querySelectorAll('.chip-btn').forEach(function(b){ b.classList.toggle('on', on); if(on) b.textContent = b.id==='filterBags' ? '显示全部（含已买）' : '显示全部（含已做）'; else b.textContent = b.id==='filterBags' ? '只看还没买的' : '只看还没做的'; });
+  });
+}
+bindFilter('filterBags'); bindFilter('filterChecks');
+
+// ---- kick counter ----
+var kicks = 0;
+var ka = document.getElementById('kickAdd'), kr = document.getElementById('kickReset'), kn = document.getElementById('kickNum');
+if(ka) ka.addEventListener('click', function(){ kicks++; if(kn) kn.textContent = kicks + ' 次'; });
+if(kr) kr.addEventListener('click', function(){ kicks = 0; if(kn) kn.textContent = '0 次'; });
+
+// ---- bottom nav active + back to top ----
+var toTop = document.getElementById('toTop');
+window.addEventListener('scroll', function(){ if(toTop) toTop.classList.toggle('show', window.scrollY > 700); }, {passive:true});
+if(toTop) toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+(function(){
+  var map = {today:'today', food:'food', checks:'checks', bags:'bags', danger:'danger', notes:'food'};
+  var secs = ['today','food','checks','notes','bags','danger'];
+  if(!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var id = en.target.id; var navId = map[id] || id;
+      document.querySelectorAll('.bottom-nav a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-nav')===navId); });
+      document.querySelectorAll('nav.tabs a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+id); });
+    });
+  }, {rootMargin:'-35% 0px -55% 0px'});
+  secs.forEach(function(id){ var el = document.getElementById(id); if(el) obs.observe(el); });
+})();
+</script>
+</body>
+</html>
